@@ -94,7 +94,7 @@ Notes:
 5. Note that ``--res``, ``--tag``, ``--compset``, and ``--mach``
    parameters only affect the metadata written to the summary file.
 
-6. When running in parallel, the recommended number of cores to use is one
+6. When running in parallel, the recommended number of cores to use is at least one
    for each 3D variable. The default is to run in parallel (recommended).
 
 7. You must specify a json file (via ``--jsonfile``) that indicates
