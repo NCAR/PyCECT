@@ -16,6 +16,7 @@ Welcome to pyCECT's documentation!
    source/pyEnsSum.rst
    source/pyEnsSumPop.rst
    source/pyEnsSumMPAS.rst
+   source/pyEnsSumMom6.rst
 
 
 Indices and tables

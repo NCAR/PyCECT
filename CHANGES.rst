@@ -19,8 +19,9 @@ limitations under the License.
 VERSION 3.4.0
 -------------
 
-- Added MOM6 ensemble consistency testing (MOM-ECT). The new pyEnsSumMom6.py
-  creates the ensemble summary file, and pyCECT.py --mom tests runs against it.
+- Added MOM6 ensemble consistency testing (MOM-ECT), which is experimental
+  and under development. The new pyEnsSumMom6.py creates the ensemble summary
+  file, and pyCECT.py --mom tests runs against it.
   The variables to test are listed in a json file (see mom6_ensemble.json).
 
 - pyEnsSumMom6.py uses monthly files by default (--nyear, --nmonth, --start_year,
