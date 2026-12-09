@@ -59,7 +59,7 @@ To use pyCECT:
 
 1. On NCAR's Derecho machine:
 
-   Example scripts are given in ``test_uf_cam_ect.sh`` , ``test_pop_CECT,sh``,
+   Example scripts are given in ``test_uf_cam_ect.sh`` , ``test_pop_CECT.sh``,
    and ``test_mpas_CECT.sh``.
 
    Modify as needed and do:
@@ -97,7 +97,7 @@ Notes and examples:
 
    * To specifying the directory path that contains the run(s) to be evaluated:
 
-     ``--indir  /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/uf_cam_test_file``
+     ``--indir  /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/cam_test_files``
 
    * To choose the test (only one may be given; CAM-ECT/UF-CAM-ECT is the default):
 
@@ -145,7 +145,7 @@ Notes and examples:
       collected by the summary file. The default is 0, corresponding to the most recent CESM releases,
       but note that older versions of CESM output the initial timestep at timeslice 0 and the
       annual average (CAM-ECT) or ninth timestep(CAM-UF-ECT) as timeslice 1.  The example
-      MPAS-ECT given int test_mpas_CECT.py uses timeslice 3, for example.
+      MPAS-ECT given in test_mpas_CECT.sh uses timeslice 3, for example.
 
      ``--tslice <num>``
 
@@ -178,13 +178,13 @@ Notes and examples:
 
    *   *Example for CAM-ECT and CAM-UF-ECT*
 
-       (Here we are modifying nPC and sigMul as this is from an older version of CAM than the current default.)
+       (This example is in test_uf_cam_ect.sh. It sets nPC and sigMul for this ensemble.)
 
-    ``python pyCECT.py --sumfile /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/summary_files/uf.ens.c1.2.2.1_fc5.ne30.nc --indir /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/uf_cam_test_files --tslice 1 --nPC 50 --sigMul 2.0``
+    ``python pyCECT.py --sumfile /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/summary_files/cam_audit_sum.nc --indir /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/cam_test_files --tslice 0 --sigMul 2.31 --nPC 187``
 
   *  *Example using EET* (note that EET takes longer to run - especially for a large number of tests):
 
-   ``python pyCECT.py --sumfile /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/summary_files/uf.ens.c1.2.2.1_fc5.ne30.nc --indir /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/uf_cam_test_files --tslice 1 --eet 10  --nPC 50 --sigMul 2.0``
+   ``python pyCECT.py --sumfile /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/summary_files/cam_audit_sum.nc --indir /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/cam_test_files --tslice 0 --eet 10 --sigMul 2.31 --nPC 187``
 
   *  *Example for MPAS-ECT*
 

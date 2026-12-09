@@ -14,7 +14,7 @@ with MPAS-A (https://mpas-dev.github.io/atmosphere/atmosphere.html).
 The pyCECT  package, or *python CESM Ensemble Consistency Test*
 package contains the necessary tools to to compare the results of a set of new (modified)
 CESM (or MPAS-A) simulations against the accepted ensemble (pyCECT) as well as the tools to
-create the ensemble summary files (pyEnsSum, pyEnsSumPop, and pyEnsMPAS). These
+create the ensemble summary files (pyEnsSum, pyEnsSumPop, and pyEnsSumMPAS). These
 modules will be explained in more detail.
 
 CESM notes:

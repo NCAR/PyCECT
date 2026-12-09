@@ -89,7 +89,8 @@ Notes:
 
 4. The ``--esize``  (the ensemble size) can be less than or equal to the number of files
    in ``--indir``.  Ensembles numbered 0000-(esize-1) will be included.  UF-CAM-ECT
-   typically uses at least 1800 members, whereas CAM-ECT does not require as many.
+   typically uses at least 1800 members for CESM2 and 2200 members for CESM3, whereas
+   CAM-ECT does not require as many.
 
 5. Note that ``--res``, ``--tag``, ``--compset``, and ``--mach``
    parameters only affect the metadata written to the summary file.
@@ -115,36 +116,36 @@ Notes:
    are linearly dependant, or have very few (< 3%) unique values.
 
 9. The pyEnsSum.py program parallelizes over the number of files in the ensemble
-   directory. This allows for the use of a large number of processes, up to the ensemble size if needed. Our experience on Derecho has also shown that per-node bandwidth is a limiting factor. For this reason, we recommend using fewer processes than possible cores. With sufficient nodes, (for example 20 nodes and 36 cores per node) an 1800 member ensemble should be processed in less than 10 minutes on Derecho.
+   directory. This allows for the use of a large number of processes, up to the ensemble size if needed. Our experience on Derecho has also shown that per-node bandwidth is a limiting factor. For this reason, we recommend using fewer processes than possible cores (Derecho has 128 cores per node). For example, test_pyEnsSum.sh processes a 2200 member ensemble with 20 nodes and 32 processes per node (640 processes) and requests 20 minutes of wall-clock time.
 
 Example:
 --------------------------------------
 (Note: This example is in test_pyEnsSum.sh)
 
-*To generate a summary file for 1800 UF-CAM-ECT simulations runs (time step 7):*
+*To generate a summary file for 2200 UF-CAM-ECT simulations runs (time step 9):*
 
 * we specify the size and data location:
 
-  ``--esize 1800``
+  ``--esize 2200``
 
-  ``--indir /glade/campaign/cisl/asap/pycect_sample_data/cam7_ne30/uf_cam_ens_files``
+  ``--indir /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/uf_files``
 
 * We also specify the name of file to create for the summary:
 
-  ``--sumfile cam_sum.nc``
+  ``--sumfile cam_audit_sum.nc``
 
-* If the ensemble files do not contain the initial conditions as a timeslice, the desired values at time step 7 are the only timeslice. So we set:
+* If the ensemble files do not contain the initial conditions as a timeslice, the desired values at time step 9 are the only timeslice. So we set:
 
   ``--tslice 0``
 
 * We also specify the CESM tag, compset and resolution and machine of our ensemble data so that it can be written to the metadata of the summary file:
 
-  ``--tag cam6_4_019 --compset F2000 --res ne30_ne30 --mach derecho``
+  ``--tag cam6_4_215 --compset FHISTC --res ne30 --mach derecho``
 
 * We can exclude variables from the analysis by specifying them in a json file. If file does not exist or if none is provided, a default empty_excluded.json file is used:
 
-  ``--jsonfile excluded_varlist.json``
+  ``--jsonfile empty_excluded.json``
 
 * This yields the following command for your job submission script:
 
-  ``python pyEnsSum.py --esize 1800 --indir /glade/campaign/cisl/asap/pycect_sample_data/cam7_ne30/uf_cam_ens_files --sumfile cam_sum.nc  --tslice 0 --tag cam6_4_019 --compset F2000 --res ne30_ne30 --mach derecho --verbose --jsonfile empty_excluded.json``
+  ``mpiexec -n 640 -ppn 32 python pyEnsSum.py --esize 2200 --indir /glade/campaign/cisl/asap/pycect_sample_data/cam6_4_215/uf_files --sumfile cam_audit_sum.nc --tslice 0 --tag cam6_4_215 --compset FHISTC --res ne30 --mach derecho --verbose --jsonfile empty_excluded.json``
