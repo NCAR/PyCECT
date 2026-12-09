@@ -99,6 +99,9 @@ def main(argv):
         )
         sys.exit(2)
     ens = selected[0] if selected else 'cam'
+    # pyEnsLib uses opts_dict['popens'] to select POP processing
+    if ens == 'pop':
+        opts_dict['popens'] = True
 
     # --web_enabled (summary file lookup) is not supported for MOM-ECT
     if ens == 'mom' and opts_dict['web_enabled']:

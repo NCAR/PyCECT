@@ -33,6 +33,16 @@ def parse_header_file(filename):
 # Create RMSZ zscores for ensemble file sets
 # o_files are not open
 # this is used for MOM6
+def get_fill_value(var):
+    # fill value of a netCDF variable: _FillValue, then missing_value,
+    # then the netCDF default fill value for the variable's type
+    if hasattr(var, '_FillValue'):
+        return var._FillValue
+    if hasattr(var, 'missing_value'):
+        return var.missing_value
+    return nc.default_fillvals[var.dtype.str[1:]]
+
+
 def mom6_calc_rmsz(
     o_files, var_name_lhh, var_name_ihh, var_name_lhq, var_name_lqh, opts_dict, tslice=0
 ):
@@ -86,7 +96,7 @@ def mom6_calc_rmsz(
             data = this_file.variables[vname]
             output_lhh[fcount, :, :, :] = data[tslice, :, :, :]
         # for this variable, Generate ens_avg and ens_stddev to store in the ensemble summary file
-        moutput_lhh = np.ma.masked_values(output_lhh, data._FillValue)
+        moutput_lhh = np.ma.masked_values(output_lhh, get_fill_value(data))
         ens_avg_lhh[vcount] = np.ma.average(moutput_lhh, axis=0)
         ens_stddev_lhh[vcount] = np.ma.std(moutput_lhh, axis=0, dtype=np.float32)
         # Generate avg, stddev and zscore for this lhh variable
@@ -99,7 +109,7 @@ def mom6_calc_rmsz(
                 (minrange, maxrange),
                 ens_avg_lhh[vcount],
                 ens_stddev_lhh[vcount],
-                data._FillValue,
+                get_fill_value(data),
                 threshold,
                 opts_dict,
             )
@@ -114,7 +124,7 @@ def mom6_calc_rmsz(
             data = this_file.variables[vname]
             output_ihh[fcount, :, :, :] = data[tslice, :, :, :]
         # for this variable, Generate ens_avg and ens_stddev to store in the ensemble summary file
-        moutput_ihh = np.ma.masked_values(output_ihh, data._FillValue)
+        moutput_ihh = np.ma.masked_values(output_ihh, get_fill_value(data))
         ens_avg_ihh[vcount] = np.ma.average(moutput_ihh, axis=0)
         ens_stddev_ihh[vcount] = np.ma.std(moutput_ihh, axis=0, dtype=np.float32)
         # Generate avg, stddev and zscore for this ihh variable
@@ -127,7 +137,7 @@ def mom6_calc_rmsz(
                 (minrange, maxrange),
                 ens_avg_ihh[vcount],
                 ens_stddev_ihh[vcount],
-                data._FillValue,
+                get_fill_value(data),
                 threshold,
                 opts_dict,
             )
@@ -142,7 +152,7 @@ def mom6_calc_rmsz(
             data = this_file.variables[vname]
             output_lqh[fcount, :, :, :] = data[tslice, :, :, :]
         # for this variable, Generate ens_avg and ens_stddev to store in the ensemble summary file
-        moutput_lqh = np.ma.masked_values(output_lqh, data._FillValue)
+        moutput_lqh = np.ma.masked_values(output_lqh, get_fill_value(data))
         ens_avg_lqh[vcount] = np.ma.average(moutput_lqh, axis=0)
         ens_stddev_lqh[vcount] = np.ma.std(moutput_lqh, axis=0, dtype=np.float32)
         # Generate avg, stddev and zscore for this lqh variable
@@ -155,7 +165,7 @@ def mom6_calc_rmsz(
                 (minrange, maxrange),
                 ens_avg_lqh[vcount],
                 ens_stddev_lqh[vcount],
-                data._FillValue,
+                get_fill_value(data),
                 threshold,
                 opts_dict,
             )
@@ -170,7 +180,7 @@ def mom6_calc_rmsz(
             data = this_file.variables[vname]
             output_lhq[fcount, :, :, :] = data[tslice, :, :, :]
         # for this variable, Generate ens_avg and ens_stddev to store in the ensemble summary file
-        moutput_lhq = np.ma.masked_values(output_lhq, data._FillValue)
+        moutput_lhq = np.ma.masked_values(output_lhq, get_fill_value(data))
         ens_avg_lhq[vcount] = np.ma.average(moutput_lhq, axis=0)
         ens_stddev_lhq[vcount] = np.ma.std(moutput_lhq, axis=0, dtype=np.float32)
         # Generate avg, stddev and zscore for this lhq variable
@@ -183,7 +193,7 @@ def mom6_calc_rmsz(
                 (minrange, maxrange),
                 ens_avg_lhq[vcount],
                 ens_stddev_lhq[vcount],
-                data._FillValue,
+                get_fill_value(data),
                 threshold,
                 opts_dict,
             )
@@ -2628,6 +2638,19 @@ def mom_compare_raw_score(opts_dict, ifiles):
             skip_count = skip_count + 1
             o_fid.close()
             continue
+        # make sure the test file has every variable in the summary file
+        missing_vars = [v for g in groups for v in var_names[g] if v not in otimeSeries]
+        if missing_vars:
+            print(
+                'ERROR: this file is missing variable(s) in the summary file: '
+                + ', '.join(missing_vars)
+                + '. Skipping this run evaluation...'
+            )
+            file_info[fcount]['skip'] = 'missing variable(s): ' + ', '.join(missing_vars)
+            skip_count = skip_count + 1
+            o_fid.close()
+            continue
+
         file_info[fcount]['timeslice'] = timeslice
         print('STATUS: Summary file timeslice = ', timeslice)
 
@@ -2635,7 +2658,7 @@ def mom_compare_raw_score(opts_dict, ifiles):
         for g in groups:
             for i, var_name in enumerate(var_names[g]):
                 orig = otimeSeries[var_name][tidx]
-                FillValue = otimeSeries[var_name]._FillValue
+                FillValue = get_fill_value(otimeSeries[var_name])
                 Zscore[vcount, fcount, :] = mom_zpdf(
                     orig,
                     nbin,

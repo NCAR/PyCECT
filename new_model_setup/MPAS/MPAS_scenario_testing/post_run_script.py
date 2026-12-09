@@ -250,7 +250,6 @@ def run_ECT(
         f'--nPC={nPC}',
         '--mpas',
         f'--eet={eet_count}',
-        '--mpi_enable',
     ]
     if saveEET_file is not None:
         args_for_ECT.append(f'--saveEET={saveEET_file}')
