@@ -99,6 +99,10 @@ Notes and examples:
 
      ``--indir  /glade/campaign/cisl/asap/pycect_sample_data/cam_c1.2.2.1/uf_cam_test_file``
 
+   * To choose the test (only one may be given; CAM-ECT/UF-CAM-ECT is the default):
+
+     ``--cam``, ``--mpas``, or ``--pop`` (``--popens`` is the older name for ``--pop``)
+
    Optional:
 
   * For verbose information:
@@ -132,6 +136,11 @@ Notes and examples:
      Therefore, when specifying ``--eet <num>``, <num> must be greater than or equal to
      <numRunFile>.
 
+   * To save the EET result (number of passing tests and total number of tests)
+     to a numpy (.npy) file:
+
+     ``--saveEET <file>``
+
     * Please make sure that the timeslice that you are comparing to matches what has been
       collected by the summary file. The default is 0, corresponding to the most recent CESM releases,
       but note that older versions of CESM output the initial timestep at timeslice 0 and the
@@ -159,7 +168,13 @@ Notes and examples:
      as ensemble information (called savefile.nc). (Note: This file can be helpful for
      doing further analysis in the case of a failure.):
 
-      ``--saveResults``
+      ``--saveResults <savefile>``
+
+   * To rerun the test from a file saved with ``--saveResults`` (so that the global
+     means of the test runs do not need to be recomputed, e.g., when trying different
+     ``--nPC`` or ``--sigMul`` values or running EET):
+
+      ``--useSavedResults <savefile>``
 
    *   *Example for CAM-ECT and CAM-UF-ECT*
 
@@ -181,7 +196,7 @@ Notes and examples:
    * To use POP-ECT, you MUST add the following to enable this test
      (otherwise is will run UF-CAM-ECT/CAM-ECT):
 
-   ``--popens``
+   ``--pop`` (or the older ``--popens``)
 
    * Be sure to use a POP-ECT summary file:
 
@@ -206,6 +221,17 @@ Notes and examples:
       * (Note: if input_glob is not specified, all files in --indir will be compared)
 
       * (Note: the recommendation is to just compare year 1, month 12)
+
+   * The test file names are assumed to start in year 0001 (the year and month in the
+     file name select the matching month in the summary file).  If your test runs
+     start in a different year, specify it with:
+
+     ``--base_year <num>``
+
+   * The Z-score results for each file are written to a text file (default
+     ``testcase.result``).  To choose a different name:
+
+     ``--outfile <file>``
 
 
     * Be sure to specify the json file that includes the variables which will be run the test on:
