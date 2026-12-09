@@ -7,12 +7,12 @@ summary file*, which contains statistics describing the ensemble distribution.
 pyEnsSumMPAS can be used to create an MPAS (atmospheric component) ensemble summary file.
 
 Note that an ensemble summary files for existing MPAS tags are not yet available as this
-functionality is new.  Therefore, pyEnsSum.py be used to create a summary file for MPAS-ECT,
+functionality is new.  Therefore, pyEnsSumMPAS.py can be used to create a summary file for MPAS-ECT,
 given the location of appropriate ensemble history files (which should be generated
 via MPAS-A, https://github.com/MPAS-Dev/MPAS-Model).
 
-(Note: to generate a summary file for POP-ECT or MPAS-ECT, you must use pyEnsSumPop.py
-or PyEnsSumMPAS.py, respectively, each of which have their own corresponding instructions.)
+(Note: to generate a summary file for UF-CAM-ECT/CAM-ECT or POP-ECT, you must use pyEnsSum.py
+or pyEnsSumPop.py, respectively, each of which have their own corresponding instructions.)
 
 
 To use pyEnsSumMPAS:
@@ -75,8 +75,8 @@ Notes:
    the time slice with ``--tslice 0``, for example.
 
 2. The ``--esize``  (the ensemble size) can be less than or equal to the number of files
-   in ``--indir``.  Ensembles numbered 0000-(esize-1) will be included unless ``--fIndex``
-   is specified.  MPAS-ECT typically uses at least 200 members.
+   in ``--indir``.  Ensembles numbered 0000-(esize-1) will be included.
+   MPAS-ECT typically uses at least 200 members.
 
 3. Note that ``--core``, ``--tag``, ``--mesh``, ``--model``, and ``--mach``
    parameters only affect the metadata written to the summary file.
@@ -115,7 +115,7 @@ Example:
 
 * We also specify the name of file to create for the summary:
 
-  ``--sumfile mpas_sum.nc.nc``
+  ``--sumfile mpas_sum.nc``
 
 * Since the ensemble files could contain more than one time steps (in this example,
   starting a 3 and output every 3), then we specify a timeslice corresponding to timestep 12 with:

@@ -8,13 +8,13 @@ distinguishable from an accepted ensemble.  The verification tools in
 the CESM-ECT suite are:
 
 CAM-ECT - detects issues in CAM and CLM (12 month runs)
-UF-CAM-ECT - detects issues in CAM and CLM (9 time step runs)
+UF-CAM-ECT - detects issues in CAM and CLM (9 time step runs, or 7 with --uf7)
 POP-ECT - detects issues in POP and CICE (12 month runs)
 
 The ECT process involves comparing runs generated with
 the new scenario ( 3 for CAM-ECT and UF-CAM-ECT, and 1 for POP-ECT)
 to an ensemble built on a trusted machine (currently
-cheyenne). The python ECT tools are located in the pyCECT
+derecho). The python ECT tools are located in the pyCECT
 subdirectory or https://github.com/NCAR/PyCECT/releases.
 
 -OR-
@@ -44,11 +44,25 @@ your own ensemble (and summary file) using the following instructions:
 (1) To create a new ensemble, use the ensemble.py script in this directory.
 This script creates and compiles a case, then creates clones of the
 original case, where the initial temperature perturbation is slightly modified
-for each ensemble member.  At this time, cime includes functionality
-to create ensembles for CAM-ECT, UF-CAM-ECT, and POP-ECT.
+for each ensemble member.  ensemble.py can create ensembles for
+CAM-ECT, UF-CAM-ECT, and POP-ECT.
 
 (2) Use --ect <pop,cam> to specify whether ensemble is for CAM or POP.
 (See 'python ensemble.py -h' for additional details).
+
+Other useful options:
+   --uf or --uf9          UF-CAM-ECT runs of 9 time steps (--uf is the same as --uf9)
+   --uf7                  UF-CAM-ECT runs of 7 time steps
+   --ens_start <num>      start creating ensemble members at this number
+   --end_range <num>      for CAM test runs (no --ensemble), pick the random
+                          perturbations from the first <num> ensemble members
+                          (default 350, must be 3-3996); ideally no larger than
+                          the size of the ensemble you are testing against
+   --failed-jobs-resubmit check existing case directories and resubmit any
+                          whose CaseStatus does not show "case.run success"
+                          (mainly for small sets of runs that timed out)
+   --user-nl-cam-append <path>
+                          append the contents of <path> to user_nl_cam
 
 (3) Use --ensemble <size> to specify the ensemble size.
 (Ensemble size must be greater than the number of variables)
@@ -72,7 +86,7 @@ python ensemble.py --case /glade/derecho/scratch/cesm_user/cesm_tag/uf_ensemble/
 
 POP-ECT:
 
-python ensemble.py --case /glade/derecho/scratch/cesm_user/cesm_tag/uf_ensemble/ensemble.cesm_tag.000 --mach derecho  --ensemble 40 --ect pop --project P99999999
+python ensemble.py --case /glade/derecho/scratch/cesm_user/cesm_tag/pop_ensemble/ensemble.cesm_tag.0000 --mach derecho  --ensemble 40 --ect pop --project P99999999
 
 Notes:
        (a) ensemble.py accepts (most of) the argumenets of create_newcase
@@ -88,8 +102,8 @@ Notes:
 file (*.cam.h0.*) for CAM-ECT and UF-CAM-ECT) or monthly pop history file
 (*.pop.h.*) for POP-ECT from each ensemble run directory into a separate directory.
 Next create the ensemble summary using the pyCECT tool pyEnsSum.py (for CAM-ECT and
-UF-CAM-ECT) or pyEnsSumPop.py (for POP-ECT).  For details see README_pyEnsSum.rst
-and README_pyEnsSumPop.rst with the pyCECT tools.
+UF-CAM-ECT) or pyEnsSumPop.py (for POP-ECT).  For details see the pyEnsSum and
+pyEnsSumPop pages of the pyCECT documentation: https://pycect.readthedocs.io
 
 -------------------
 Creating test runs:
@@ -115,5 +129,5 @@ For example, for POP-ECT:
 
 python ensemble.py --case /glade/derecho/scratch/cesm_user/cesm_tag/popcase.cesm_tag.0000 --ect pop --mach derecho  --project P99999999 --compset   G --res T62_g17
 
-(3) Next verify the new simulation(s) with the pyCECT tool pyCECT.py (see
-README_pyCECT.rst with the pyCECT tools).
+(3) Next verify the new simulation(s) with the pyCECT tool pyCECT.py (see the
+pyCECT page of the pyCECT documentation: https://pycect.readthedocs.io).

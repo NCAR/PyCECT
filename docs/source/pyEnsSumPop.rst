@@ -97,11 +97,11 @@ Example:
 
   ``--esize 40``
 
-  ``--indir /glade/campaign/cisl/asap/pop_verification/cesm2_0_beta10/ensembles``
+  ``--indir /glade/campaign/cisl/asap/pycect_sample_data/pop_c2.0.b10/pop_ens_files``
 
 *  We also specify the name of file to create for the summary:
 
-   ``--sumfile pop.ens.sum.cesm2.0.nc``
+   ``--sumfile pop.cesm2.0.b10.nc``
 
 * Since these are monthly average files:
 
@@ -116,9 +116,9 @@ Example:
 *  We also can specify the tag, resolution, machine and compset
    information (that will be written to the  metadata of the summary file):
 
-   ``--tag cesm2.0_beta10``
+   ``--tag cesm2_0_beta10``
 
-   ``--res T62_g16``
+   ``--res T62_g17``
 
    ``--mach derecho``
 

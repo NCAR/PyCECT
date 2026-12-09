@@ -2003,7 +2003,7 @@ def CECT_usage():
     print('  ----------------------------')
     print('   Args relevant to CAM-CECT/UF-CAM-ECT and MPAS-ECT only:')
     print('  ----------------------------')
-    print('   --tslice   <num>        : which time slice to use from input run files (default = 1)')
+    print('   --tslice   <num>        : which time slice to use from input run files (default = 0)')
     print(
         '   --nPC <num>             : number of principal components (PCs) to check (can\'t be greater than the number of variables)'
     )
