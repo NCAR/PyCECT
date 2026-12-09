@@ -4,7 +4,6 @@ from __future__ import print_function
 import getopt
 import os
 import random
-import shutil
 import sys
 
 from single_run import process_args_dict, single_case
@@ -28,8 +27,7 @@ def random_pick(num_pick, end):
 
 
 # get the pertlim corressponding to the random int
-# modified 10/23 to go to 2000 (previously only 1st 900 unique)
-# modified 12/23 to go to 3996 (previously 1998 unique)
+# modified 12/23 to go to 3996 unique
 def get_pertlim_uf(rand_num):
     i = rand_num
     if i == 0:
@@ -100,8 +98,6 @@ def main(argv):
     else:
         clone_count = 2
 
-    uf = opts_dict["uf"]
-
     # check for run_type change (i.e., if doing ensemble instead of verify)
     ens_size = opts_dict["ensemble"]
     if ens_size > 0:
@@ -130,10 +126,11 @@ def main(argv):
         if opts_dict["ect"] == "pop":
             rand_ints = random_pick(1, 40)
         else:  # cam
-            if uf:
-                end_range = 350
-            else:
-                end_range = 150
+            end_range = opts_dict["end_range"]
+            # need 3 unique picks, and get_pertlim_uf supports up to 3996
+            if end_range < 3 or end_range > 3996:
+                print("Error: --end_range must be between 3 and 3996.")
+                sys.exit()
             rand_ints = random_pick(3, end_range)
 
     # now create cases
@@ -164,7 +161,9 @@ def main(argv):
                         lines = f.readlines()
                         case_success = False
                         # Going up to -9 to account for seperator lines and timing entries.
-                        for line_index in range(-1, -9, -1):
+                        # Use len(lines) to avoid an index error if CaseStatus is short.
+                        num_lines_to_check = min(8, len(lines))
+                        for line_index in range(-1, -(num_lines_to_check + 1), -1):
                             # if lines[line_index] contains "case.run success" consider the case successful and do not resubmit
                             if "case.run success" in lines[line_index]:
                                 case_success = True

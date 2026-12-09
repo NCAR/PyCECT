@@ -80,16 +80,26 @@ uns"
         print(
             "  --end_range <num>   The end range of pertubations for the CAM test set (default is 350), ideally equal to or less than the ensemble size you are testing against"
         )
+        print(
+            "--failed-jobs-resubmit  Resubmit any cases that failed. Will check if case directories exist within specified range "
+        )
+        print(
+            "                      and resubmit any cases where last entry in CaseStatus indicates a failure."
+        )
+        print("                      Intended mainly for small sets of jobs that timed out.")
     else:
         print("  --nb                Disables building (and submitting) the single case")
         print("  --ns                Disables submitting the single case")
+    print(
+        "  --user-nl-cam-append <path>  Append contents of <path> to user_nl_cam after case setup"
+    )
     print("  --help, -h          Prints out this usage message")
 
 
 ########
 def process_args_dict(caller, caller_argv):
     # Pull in and analyze the command line arguements
-    s = "case= mach= project= compiler= compset= res= uf uf7 uf9 nb ns uf_setup= ensemble= end_range= verbose silent test multi-driver pecount= nist= mpilib= pesfile= gridfile= srcroot= output-root= script-root= queue= user-modes-dir= input-dir= pertlim= walltime= h ens_start= ect= ngpus-per-node= gpu-type= gpu-offload="
+    s = "case= mach= project= compiler= compset= res= uf uf7 uf9 nb ns uf_setup= ensemble= end_range= verbose silent test multi-driver pecount= nist= mpilib= pesfile= gridfile= srcroot= output-root= script-root= queue= user-modes-dir= input-dir= pertlim= walltime= h ens_start= ect= ngpus-per-node= gpu-type= gpu-offload= failed-jobs-resubmit user-nl-cam-append="
 
     optkeys = s.split()
 
@@ -133,6 +143,9 @@ def process_args_dict(caller, caller_argv):
     opts_dict["ngpus-per-node"] = 0
     opts_dict["gpu-type"] = "NONE"
     opts_dict["gpu-offload"] = "NONE"
+    # To resubmit cases that failed
+    opts_dict["failed_jobs_resubmit"] = False
+    opts_dict["user-nl-cam-append"] = ""
 
     s_case_flags = ""
 
@@ -238,6 +251,13 @@ def process_args_dict(caller, caller_argv):
         elif opt == "--gpu-offload":
             opts_dict["gpu-offload"] = arg
             s_case_flags += " " + opt + " " + arg
+        elif opt == "--failed-jobs-resubmit":
+            print(
+                "STATUS: --failed_jobs_resubmit enabled. Will check for existing case directory and resubmit if last entry in CaseStatus indicates failure."
+            )
+            opts_dict["failed_jobs_resubmit"] = True
+        elif opt == "--user-nl-cam-append":
+            opts_dict["user-nl-cam-append"] = arg
             # add below
 
     # check required things: case, machine
@@ -411,6 +431,18 @@ def single_case(opts_dict, case_flags, stat_dir):
                     f.write(text)
         else:
             print("Warning: no user_nl_cam found")
+
+        if opts_dict["user-nl-cam-append"]:
+            append_path = opts_dict["user-nl-cam-append"]
+            if os.path.isfile(append_path):
+                with open(append_path, "r") as src:
+                    extra = src.read()
+                with open("user_nl_cam", "a") as f:
+                    if extra and not extra.startswith("\n"):
+                        f.write("\n")
+                    f.write(extra)
+            else:
+                print("Warning: --user-nl-cam-append file not found: " + append_path)
 
         # clm
         if os.path.isfile("user_nl_clm"):
