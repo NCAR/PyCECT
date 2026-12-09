@@ -43,18 +43,22 @@ def disp_usage(callType):
     if callType == "single_run.py":
         print("  --pertlim <num>     Run (CAM or POP) with specified non-zero pertlim")
     print(
-        "  --walltime <hr:mn>  Amount of walltime requested (default = 4:30 (CAM-ECT) 2:00 (POP-ECT), or 0:10 with --uf or --uf9 enabled)"
+        "  --walltime <hr:mn>  Amount of walltime requested (default = 4:30 (CAM-ECT) 2:00 (POP-ECT), or 0:10 with --uf or --uf9 or --uf7 enabled)"
     )
     print("  --compiler <name>   Compiler to use (default = same as Machine default) ")
-    print("  --compset <name>    Compset to use (default = FHIST (CAM-ECT) or G (POP-ECT))")
+    print("  --compset <name>    Compset to use (default = FHISTC_MTt4s (CAM-ECT) or G (POP-ECT))")
     print(
         "  --res <name>        Resolution to run (default = ne30pg3_ne30pg3_mg17 (CAM-ECT) or T62_g17 (POP-ECT))"
     )
     print(
-        "  --uf                Enable SEVENTH time step runs (ultra-fast mode for CAM-ECT) - otherwise the default is 12-month runs"
+        "  --uf                Enable NINTH time step runs (ultra-fast mode for CAM-ECT) - otherwise the default is 12-month runs"
     )
     print(
-        "  --uf9               Enable ninth time step runs (for older versions of CAM) - otherwise the default is 12-month runs"
+        "  --uf9               Enable ninth time step runs (same as --uf) - otherwise the default is 12-month runs"
+    )
+    print(
+        "  --uf7               Enable seventh time step runs - otherwise the default is 12-month r\
+uns"
     )
     print(
         "  --uf_setup <num>    Enable output of EVERY time step for <num> timesteps (useful when determing which time step to use for future runs)"
@@ -72,27 +76,20 @@ def disp_usage(callType):
         print(
             "                      and specify the number of ensemble members to generate (e.g.: 400 for CAM-ECT annual averages "
         )
-        print("                      or 1800 for ultra-fast CAM-ECT mode or 40 for POP-ECT)")
+        print("                      or 2200 for ultra-fast CAM-ECT mode or 40 for POP-ECT)")
         print(
-            "--failed-jobs-resubmit  Resubmit any cases that failed. Will check if case directories exist within specified range "
+            "  --end_range <num>   The end range of pertubations for the CAM test set (default is 350), ideally equal to or less than the ensemble size you are testing against"
         )
-        print(
-            "                      and resubmit any cases where last entry in CaseStatus indicates a failure."
-        )
-        print("                      Intended mainly for small sets of jobs that timed out.")
     else:
         print("  --nb                Disables building (and submitting) the single case")
         print("  --ns                Disables submitting the single case")
-    print(
-        "  --user-nl-cam-append <path>  Append contents of <path> to user_nl_cam after case setup"
-    )
     print("  --help, -h          Prints out this usage message")
 
 
 ########
 def process_args_dict(caller, caller_argv):
     # Pull in and analyze the command line arguements
-    s = "case= mach= project= compiler= compset= res= uf uf9 nb ns uf_setup= ensemble= verbose silent test multi-driver pecount= nist= mpilib= pesfile= gridfile= srcroot= output-root= script-root= queue= user-modes-dir= input-dir= pertlim= walltime= h ens_start= ect= ngpus-per-node= gpu-type= gpu-offload= failed-jobs-resubmit user-nl-cam-append="
+    s = "case= mach= project= compiler= compset= res= uf uf7 uf9 nb ns uf_setup= ensemble= end_range= verbose silent test multi-driver pecount= nist= mpilib= pesfile= gridfile= srcroot= output-root= script-root= queue= user-modes-dir= input-dir= pertlim= walltime= h ens_start= ect= ngpus-per-node= gpu-type= gpu-offload="
 
     optkeys = s.split()
 
@@ -118,10 +115,12 @@ def process_args_dict(caller, caller_argv):
     opts_dict["ns"] = False
     opts_dict["uf"] = False
     opts_dict["uf9"] = False
+    opts_dict["uf7"] = False
     opts_dict["uf_setup"] = -1
     opts_dict["ensemble"] = 0
     opts_dict["ect"] = "cam"
     opts_dict["ens_start"] = 0
+    opts_dict["end_range"] = 350
     # for create newcase
     opts_dict["verbose"] = False
     opts_dict["silent"] = False
@@ -134,9 +133,6 @@ def process_args_dict(caller, caller_argv):
     opts_dict["ngpus-per-node"] = 0
     opts_dict["gpu-type"] = "NONE"
     opts_dict["gpu-offload"] = "NONE"
-    # To resubmit cases that failed
-    opts_dict["failed_jobs_resubmit"] = False
-    opts_dict["user-nl-cam-append"] = ""
 
     s_case_flags = ""
 
@@ -163,6 +159,8 @@ def process_args_dict(caller, caller_argv):
             opts_dict["ect"] = arg
         elif opt == "--ensemble":
             opts_dict["ensemble"] = int(arg)
+        elif opt == "--end_range":
+            opts_dict["end_range"] = int(arg)
         elif opt == "--compiler":
             opts_dict["compiler"] = arg
             s_case_flags += " " + opt + " " + arg
@@ -179,6 +177,8 @@ def process_args_dict(caller, caller_argv):
             opts_dict["uf"] = True
         elif opt == "--uf9":
             opts_dict["uf9"] = True
+        elif opt == "--uf7":
+            opts_dict["uf7"] = True
         elif opt == "--uf_setup":
             opts_dict["uf_setup"] = int(arg)
         elif opt == "--nb":
@@ -239,13 +239,6 @@ def process_args_dict(caller, caller_argv):
             opts_dict["gpu-offload"] = arg
             s_case_flags += " " + opt + " " + arg
             # add below
-        elif opt == "--failed-jobs-resubmit":
-            print(
-                "STATUS: --failed_jobs_resubmit enabled. Will check for existing case directory and resubmit if last entry in CaseStatus indicates failure."
-            )
-            opts_dict["failed_jobs_resubmit"] = True
-        elif opt == "--user-nl-cam-append":
-            opts_dict["user-nl-cam-append"] = arg
 
     # check required things: case, machine
     if opts_dict["mach"] == "NONE":
@@ -272,12 +265,12 @@ def process_args_dict(caller, caller_argv):
             opts_dict["res"] = "T62_g17"
     else:  # cam
         if opts_dict["compset"] == "NONE":
-            opts_dict["compset"] = "FHIST"
+            opts_dict["compset"] = "FHISTC_MTt4s"
         if opts_dict["res"] == "NONE":
             opts_dict["res"] = "ne30pg3_ne30pg3_mg17"
 
     if opts_dict["walltime"] == "00:00":
-        if opts_dict["uf"] or opts_dict["uf9"] or opts_dict["uf_setup"] > 0:
+        if opts_dict["uf"] or opts_dict["uf9"] or opts_dict["uf7"] or opts_dict["uf_setup"] > 0:
             opts_dict["walltime"] = "00:10"
         else:
             if opts_dict["ect"] == "pop":
@@ -285,6 +278,10 @@ def process_args_dict(caller, caller_argv):
             else:
                 opts_dict["walltime"] = "04:30"
     s_case_flags += " --walltime " + opts_dict["walltime"]
+
+    # --uf defaults to --uf9
+    if opts_dict["uf"]:
+        opts_dict["uf9"] = True
 
     return opts_dict, s_case_flags
 
@@ -337,7 +334,7 @@ def single_case(opts_dict, case_flags, stat_dir):
         command = "  ./xmlchange --file env_run.xml --id STOP_N --val 1"
         ret = os.system(command)
     else:
-        if opts_dict["uf"]:
+        if opts_dict["uf7"]:
             command = "./xmlchange --file env_run.xml --id STOP_OPTION --val nsteps"
             ret = os.system(command)
             command = "  ./xmlchange --file env_run.xml --id STOP_N --val 7"
@@ -363,8 +360,11 @@ def single_case(opts_dict, case_flags, stat_dir):
         # AB -  for runs shorter than 1 full day, the ROF ncpl needs to be changed
         # so that it will execute at least one timestep or you will get an error
         # and the ROF_NCPL means how many times in 24 hours it is coupled (so 48=>30 min)
-        print("STATUS: updating ROF_NCPL...")
+        # need to do the same for GLC_NCPL
+        print("STATUS: updating ROF_NCPL...and GLC_NCPL...")
         command = "./xmlchange ROF_NCPL=48"
+        ret = os.system(command)
+        command = "./xmlchange GLC_NCPL=48"
         ret = os.system(command)
 
     print("STATUS: running setup for single case...")
@@ -386,7 +386,7 @@ def single_case(opts_dict, case_flags, stat_dir):
         # CAM-ECT
         # cam
         if os.path.isfile("user_nl_cam"):
-            if opts_dict["uf"]:
+            if opts_dict["uf7"]:
                 text1 = "\navgflag_pertape = 'I'"
                 text2 = "\nnhtfrq  = 7"
             elif opts_dict["uf9"]:
@@ -412,21 +412,9 @@ def single_case(opts_dict, case_flags, stat_dir):
         else:
             print("Warning: no user_nl_cam found")
 
-        if opts_dict["user-nl-cam-append"]:
-            append_path = opts_dict["user-nl-cam-append"]
-            if os.path.isfile(append_path):
-                with open(append_path, "r") as src:
-                    extra = src.read()
-                with open("user_nl_cam", "a") as f:
-                    if extra and not extra.startswith("\n"):
-                        f.write("\n")
-                    f.write(extra)
-            else:
-                print("Warning: --user-nl-cam-append file not found: " + append_path)
-
         # clm
         if os.path.isfile("user_nl_clm"):
-            if opts_dict["uf"]:
+            if opts_dict["uf7"]:
                 text1 = "\nhist_avgflag_pertape = 'I'"
                 text2 = "\nhist_nhtfrq  = 7"
             elif opts_dict["uf9"]:
@@ -448,7 +436,7 @@ def single_case(opts_dict, case_flags, stat_dir):
 
         # pop
         if os.path.isfile("user_nl_pop"):
-            text = ["'\nn_tavg_streams = 1"]
+            text = ["\nn_tavg_streams = 1"]
             text.append("\nldiag_bsf = .false.")
             text.append("\nldiag_global_tracer_budgets = .false.")
             text.append("\nldiag_velocity = .false.")
