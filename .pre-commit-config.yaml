@@ -32,4 +32,4 @@ repos:
     hooks:
       - id: nbqa-pyupgrade
         language_version: python3
-        additional_dependencies: [pyupgrade==3.19.0]
+        additional_dependencies: [pyupgrade==3.21.2]
