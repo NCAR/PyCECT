@@ -14,4 +14,4 @@ export TMPDIR=/glade/derecho/scratch/$USER/temp
 mkdir -p $TMPDIR
 
 #test evey file
-python pyCECT.py --mom --sumfile /glade/derecho/scratch/abaker/mom6/std_1yr_40_mom6_ensemble_sum.nc --indir /glade/derecho/scratch/abaker/mom6/ensfiles --input_glob 0001-12 > all_std.out
+python pyCECT.py --mom --sumfile /glade/derecho/scratch/abaker/mom6/std_1yr_40_mom6_ensemble_sum.nc --indir /glade/campaign/cisl/asap/abaker/mom6/4yr_monthly_ensfiles --input_glob 0001-12
