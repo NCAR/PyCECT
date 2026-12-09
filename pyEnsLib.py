@@ -2073,9 +2073,6 @@ def CECT_usage():
     print(
         '   --rand                  : test one randomly selected file that matches --input_globs (default is to test all matching files)'
     )
-    print(
-        '   --base_year <num>       :We assume the mom test files names start in year 0001. Use this option to specify a different start year.'
-    )
 
 
 #
