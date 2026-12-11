@@ -51,7 +51,11 @@ fail is designated. Current functionality in the CECT suite includes:
   short simulations typically 18 timesteps in length. Three simulation runs
   from the new test environment are recommended.
 
-  Manuscript in preparation.
+  T. Price-Broncucia, A. Baker, D. Hammerling, M. Duda, and R. Morrison,
+  “The ensemble consistency test: from CESM to MPAS and beyond.”
+  Geoscientific Model Development, 18, pp. 2349-2372, 2025.
+
+  https://doi.org/10.5194/gmd-18-2349-2025
 
 
 *MOM6 Ocean Component (experimental):*
